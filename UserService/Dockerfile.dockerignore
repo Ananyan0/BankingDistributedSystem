@@ -1,0 +1,32 @@
+# BuildKit reads this file when building with: docker build -f UserService/Dockerfile .
+# It overrides any root-level .dockerignore for this specific build.
+
+# Version control
+.git
+
+# Compiled artifacts — can be hundreds of MB across all services
+**/target/
+
+# Other service source trees — not needed for this service's build
+AccountService/
+TransactionService/
+ExchangeService/
+AuditService/
+
+# Secrets and local env overrides
+.env
+.env.*
+
+# Docker infrastructure files
+docker/
+docker-compose*.yml
+**/Dockerfile.dockerignore
+
+# IDE
+.idea/
+**/*.iml
+**/*.ipr
+**/*.iws
+
+# Docs and misc
+*.md

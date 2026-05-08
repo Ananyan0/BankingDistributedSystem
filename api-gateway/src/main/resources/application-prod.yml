@@ -1,0 +1,24 @@
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS}
+
+logging:
+  level:
+    root: WARN
+    com.banking: INFO
+
+springdoc:
+  swagger-ui:
+    enabled: true
+    urls:
+      - name: User Service
+        url: /api/v1/users/v3/api-docs
+      - name: Account Service
+        url: /api/v1/accounts/v3/api-docs
+      - name: Transaction Service
+        url: /api/v1/transactions/v3/api-docs
+      - name: Exchange Service
+        url: /api/v1/exchanges/v3/api-docs
+      - name: Audit Service
+        url: /api/v1/audit/v3/api-docs
+  api-docs:
+    enabled: true

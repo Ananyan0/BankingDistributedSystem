@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="002-create-daily-summaries" author="banking-dev">
+        <createTable tableName="daily_currency_summaries">
+            <column name="id" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="summary_date" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="currency" type="VARCHAR(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="event_type" type="VARCHAR(40)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="total_inflow" type="NUMERIC(19,4)" defaultValueNumeric="0.0000">
+                <constraints nullable="false"/>
+            </column>
+            <column name="total_outflow" type="NUMERIC(19,4)" defaultValueNumeric="0.0000">
+                <constraints nullable="false"/>
+            </column>
+            <column name="transaction_count" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMPTZ" defaultValueComputed="NOW()">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="002-uq-daily-summary" author="banking-dev">
+        <createIndex indexName="idx_daily_summary_unique"
+                     tableName="daily_currency_summaries"
+                     unique="true">
+            <column name="summary_date"/>
+            <column name="currency"/>
+            <column name="event_type"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="002-idx-daily-summary-date" author="banking-dev">
+        <createIndex indexName="idx_daily_summary_date"
+                     tableName="daily_currency_summaries">
+            <column name="summary_date"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

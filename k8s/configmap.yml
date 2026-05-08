@@ -1,0 +1,34 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: banking-config
+  namespace: banking-system
+
+data:
+  POSTGRES_HOST: "banking-postgres"
+  POSTGRES_PORT: "5432"
+
+  USER_DB_NAME:        "banking_users_db"
+  ACCOUNT_DB_NAME:     "banking_accounts_db"
+  TRANSACTION_DB_NAME: "banking_transactions_db"
+  EXCHANGE_DB_NAME:    "banking_exchanges_db"
+  AUDIT_DB_NAME:       "banking_audit_db"
+
+  KAFKA_BOOTSTRAP_SERVERS: "banking-kafka:9092"
+
+  KAFKA_TOPIC_AUDIT_EXCHANGE:         "banking.audit.exchange"
+  KAFKA_TOPIC_TRANSACTIONS_COMPLETED: "banking.transfers.completed"
+  KAFKA_TOPIC_TRANSACTIONS_FAILED:    "banking.transfers.failed"
+
+  USER_SERVICE_URL:        "http://user-service:8081"
+  ACCOUNT_SERVICE_URL:     "http://account-service:8082"
+  TRANSACTION_SERVICE_URL: "http://transaction-service:8083"
+  EXCHANGE_SERVICE_URL:    "http://exchange-service:8084"
+  AUDIT_SERVICE_URL:       "http://audit-service:8085"
+
+  AWS_REGION:    "us-east-1"
+  AWS_S3_BUCKET: "banking-audit-reports"
+
+  FX_API_BASE_URL: "https://api.frankfurter.dev"
+
+  SPRING_PROFILES_ACTIVE: "prod"

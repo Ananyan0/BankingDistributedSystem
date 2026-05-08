@@ -1,0 +1,133 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: banking-kafka
+  namespace: banking-system
+  labels:
+    app: banking-kafka
+    tier: infrastructure
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: banking-kafka
+  template:
+    metadata:
+      labels:
+        app: banking-kafka
+        tier: infrastructure
+    spec:
+      initContainers:
+        - name: kafka-storage-format
+          image: confluentinc/cp-kafka:7.5.0
+          command:
+            - sh
+            - -c
+            - |
+              # Format KRaft storage if not already formatted
+              if [ ! -f /var/lib/kafka/data/meta.properties ]; then
+                echo "Formatting Kafka KRaft storage..."
+                # ИСПРАВЛЕНО: убрали .sh
+                kafka-storage format \
+                  -t MkU3OEVBNTcwNTJENDM2Qg \
+                  -c /etc/kafka/kafka.properties
+                echo "KRaft storage formatted"
+              else
+                echo "KRaft storage already formatted — skipping"
+              fi
+          volumeMounts:
+            - name: kafka-storage
+              mountPath: /var/lib/kafka/data
+      containers:
+        - name: kafka
+          image: confluentinc/cp-kafka:7.5.0
+          ports:
+            - containerPort: 9092
+            - containerPort: 29093
+          env:
+            - name: KAFKA_NODE_ID
+              value: "1"
+            - name: KAFKA_PROCESS_ROLES
+              value: "broker,controller"
+            - name: KAFKA_CONTROLLER_QUORUM_VOTERS
+              value: "1@localhost:29093"
+            - name: KAFKA_LISTENERS
+              value: "PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:29093"
+            - name: KAFKA_ADVERTISED_LISTENERS
+              value: "PLAINTEXT://banking-kafka:9092"
+            - name: KAFKA_LISTENER_SECURITY_PROTOCOL_MAP
+              value: "PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT"
+            - name: KAFKA_INTER_BROKER_LISTENER_NAME
+              value: "PLAINTEXT"
+            - name: KAFKA_CONTROLLER_LISTENER_NAMES
+              value: "CONTROLLER"
+            - name: KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR
+              value: "1"
+            - name: KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR
+              value: "1"
+            - name: KAFKA_TRANSACTION_STATE_LOG_MIN_ISR
+              value: "1"
+            - name: KAFKA_AUTO_CREATE_TOPICS_ENABLE
+              value: "true"
+            - name: KAFKA_LOG_DIRS
+              value: "/var/lib/kafka/data"
+            - name: CLUSTER_ID
+              value: "MkU3OEVBNTcwNTJENDM2Qg"
+            - name: KAFKA_LOG_RETENTION_HOURS
+              value: "168"
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "250m"
+            limits:
+              memory: "1Gi"
+              cpu: "500m"
+          volumeMounts:
+            - name: kafka-storage
+              mountPath: /var/lib/kafka/data
+          #livenessProbe:
+          #  exec:
+           #   command:
+            #    - sh
+            #    - -c
+                # ИСПРАВЛЕНО: убрали .sh
+             #   - kafka-broker-api-versions --bootstrap-server localhost:9092
+            #initialDelaySeconds: 60
+            #periodSeconds: 15
+            #timeoutSeconds: 10
+            #failureThreshold: 3
+          #readinessProbe:
+          #  exec:
+           #   command:
+            #    - sh
+             #   - -c
+                # ИСПРАВЛЕНО: убрали .sh
+              #  - kafka-broker-api-versions --bootstrap-server localhost:9092
+           # initialDelaySeconds: 30
+            #periodSeconds: 10
+            #timeoutSeconds: 10
+            #failureThreshold: 3
+      volumes:
+        - name: kafka-storage
+          emptyDir: {}
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: banking-kafka
+  namespace: banking-system
+  labels:
+    app: banking-kafka
+    tier: infrastructure
+spec:
+  type: ClusterIP
+  selector:
+    app: banking-kafka
+  ports:
+    - name: broker
+      port: 9092
+      targetPort: 9092
+    - name: controller
+      port: 29093
+      targetPort: 29093

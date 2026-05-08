@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: exchange-service
+  namespace: banking-system
+  labels:
+    app: exchange-service
+    tier: backend
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: exchange-service
+  template:
+    metadata:
+      labels:
+        app: exchange-service
+        tier: backend
+    spec:
+      containers:
+        - name: exchange-service
+          image: kananyan2020/exchange-service:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8084
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: "prod"
+            - name: DB_URL
+              value: "jdbc:postgresql://banking-postgres:5432/banking_exchanges_db"
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: banking-secrets
+                  key: POSTGRES_USER
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: banking-secrets
+                  key: POSTGRES_PASSWORD
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "banking-kafka:9092"
+            - name: FX_API_BASE_URL
+              value: "https://api.frankfurter.app"
+            - name: FX_API_CONNECT_TIMEOUT_MS
+              value: "3000"
+            - name: FX_API_READ_TIMEOUT_MS
+              value: "5000"
+            - name: FX_RATE_CACHE_TTL_MS
+              value: "60000"
+            - name: OUTBOX_POLL_INTERVAL_MS
+              value: "5000"
+            - name: CORS_ALLOWED_ORIGINS
+              valueFrom:
+                secretKeyRef:
+                  name: banking-secrets
+                  key: CORS_ALLOWED_ORIGINS
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "200m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8084
+            initialDelaySeconds: 120
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8084
+            initialDelaySeconds: 90
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3

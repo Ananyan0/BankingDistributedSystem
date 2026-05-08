@@ -1,0 +1,138 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-gateway
+  namespace: banking-system
+  labels:
+    app: api-gateway
+    tier: gateway
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: api-gateway
+  template:
+    metadata:
+      labels:
+        app: api-gateway
+        tier: gateway
+    spec:
+      containers:
+        - name: api-gateway
+          image: kananyan2020/api-gateway:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: "prod"
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: banking-secrets
+                  key: JWT_SECRET
+            - name: USER_SERVICE_URL
+              value: "http://user-service:8081"
+            - name: ACCOUNT_SERVICE_URL
+              value: "http://account-service:8082"
+            - name: TRANSACTION_SERVICE_URL
+              value: "http://transaction-service:8083"
+            - name: EXCHANGE_SERVICE_URL
+              value: "http://exchange-service:8084"
+            - name: AUDIT_SERVICE_URL
+              value: "http://audit-service:8085"
+            - name: CORS_ALLOWED_ORIGINS
+              valueFrom:
+                secretKeyRef:
+                  name: banking-secrets
+                  key: CORS_ALLOWED_ORIGINS
+
+            - name: SPRINGDOC_SWAGGER_UI_URLS_0_NAME
+              value: "User Service"
+            - name: SPRINGDOC_SWAGGER_UI_URLS_0_URL
+              value: "/user-service/v3/api-docs"
+            - name: SPRINGDOC_SWAGGER_UI_URLS_1_NAME
+              value: "Account Service"
+            - name: SPRINGDOC_SWAGGER_UI_URLS_1_URL
+              value: "/account-service/v3/api-docs"
+            - name: SPRINGDOC_SWAGGER_UI_URLS_2_NAME
+              value: "Transaction Service"
+            - name: SPRINGDOC_SWAGGER_UI_URLS_2_URL
+              value: "/transaction-service/v3/api-docs"
+            - name: SPRINGDOC_SWAGGER_UI_URLS_3_NAME
+              value: "Exchange Service"
+            - name: SPRINGDOC_SWAGGER_UI_URLS_3_URL
+              value: "/exchange-service/v3/api-docs"
+            - name: SPRINGDOC_SWAGGER_UI_URLS_4_NAME
+              value: "Audit Service"
+            - name: SPRINGDOC_SWAGGER_UI_URLS_4_URL
+              value: "/audit-service/v3/api-docs"
+            - name: SPRING_CLOUD_GATEWAY_ROUTES_0_ID
+              value: "user-service"
+            - name: SPRING_CLOUD_GATEWAY_ROUTES_0_URI
+              value: "http://user-service:8081"
+            - name: SPRING_CLOUD_GATEWAY_ROUTES_0_PREDICATES_0
+              value: "Path=/user-service/**"
+            - name: SPRING_CLOUD_GATEWAY_ROUTES_0_FILTERS_0
+              value: "StripPrefix=1"
+
+            - name: SPRING_CLOUD_GATEWAY_ROUTES_1_ID
+              value: "account-service"
+            - name: SPRING_CLOUD_GATEWAY_ROUTES_1_URI
+              value: "http://account-service:8082"
+            - name: SPRING_CLOUD_GATEWAY_ROUTES_1_PREDICATES_0
+              value: "Path=/account-service/**"
+            - name: SPRING_CLOUD_GATEWAY_ROUTES_1_FILTERS_0
+              value: "StripPrefix=1"
+
+            - name: SPRING_CLOUD_GATEWAY_ROUTES_2_ID
+              value: "transaction-service"
+            - name: SPRING_CLOUD_GATEWAY_ROUTES_2_URI
+              value: "http://transaction-service:8083"
+            - name: SPRING_CLOUD_GATEWAY_ROUTES_2_PREDICATES_0
+              value: "Path=/transaction-service/**"
+            - name: SPRING_CLOUD_GATEWAY_ROUTES_2_FILTERS_0
+              value: "StripPrefix=1"
+
+            - name: SPRING_CLOUD_GATEWAY_ROUTES_3_ID
+              value: "exchange-service"
+            - name: SPRING_CLOUD_GATEWAY_ROUTES_3_URI
+              value: "http://exchange-service:8084"
+            - name: SPRING_CLOUD_GATEWAY_ROUTES_3_PREDICATES_0
+              value: "Path=/exchange-service/**"
+            - name: SPRING_CLOUD_GATEWAY_ROUTES_3_FILTERS_0
+              value: "StripPrefix=1"
+
+            - name: SPRING_CLOUD_GATEWAY_ROUTES_4_ID
+              value: "audit-service"
+            - name: SPRING_CLOUD_GATEWAY_ROUTES_4_URI
+              value: "http://audit-service:8085"
+            - name: SPRING_CLOUD_GATEWAY_ROUTES_4_PREDICATES_0
+              value: "Path=/audit-service/**"
+            - name: SPRING_CLOUD_GATEWAY_ROUTES_4_FILTERS_0
+              value: "StripPrefix=1"
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "750m"
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 120
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 90
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3

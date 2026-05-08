@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="001-create-exchanges" author="banking-dev">
+        <createTable tableName="exchanges">
+            <column name="id" type="UUID" defaultValueComputed="gen_random_uuid()">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="employee_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="currency_in" type="VARCHAR(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="amount_in" type="NUMERIC(19,4)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="currency_out" type="VARCHAR(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="amount_out" type="NUMERIC(19,4)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="applied_rate" type="NUMERIC(19,8)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(30)" defaultValue="PENDING">
+                <constraints nullable="false"/>
+            </column>
+            <column name="failure_reason" type="VARCHAR(500)"/>
+            <column name="created_at" type="TIMESTAMPTZ" defaultValueComputed="NOW()">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMPTZ" defaultValueComputed="NOW()">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="001-idx-exchanges-employee-id" author="banking-dev">
+        <createIndex indexName="idx_exchanges_employee_id" tableName="exchanges">
+            <column name="employee_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="001-idx-exchanges-status" author="banking-dev">
+        <createIndex indexName="idx_exchanges_status" tableName="exchanges">
+            <column name="status"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="001-idx-exchanges-created" author="banking-dev">
+        <createIndex indexName="idx_exchanges_created" tableName="exchanges">
+            <column name="created_at" descending="true"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

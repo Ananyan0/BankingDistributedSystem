@@ -1,0 +1,60 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kafka-topic-creator
+  namespace: banking-system
+  labels:
+    app: kafka-topic-creator
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      initContainers:
+        - name: wait-for-kafka
+          image: confluentinc/cp-kafka:7.5.0
+          command:
+            - sh
+            - -c
+            - |
+              echo "Waiting for Kafka KRaft broker to be ready..."
+              # Здесь ты уже убрал .sh (молодец), оставляем так
+              until kafka-broker-api-versions \
+                --bootstrap-server banking-kafka:9092 2>/dev/null; do
+                echo "Kafka not ready yet — retrying in 5s"
+                sleep 5
+              done
+              echo "Kafka is ready"
+      containers:
+        - name: topic-creator
+          image: confluentinc/cp-kafka:7.5.0
+          command:
+            - sh
+            - -c
+            - |
+              echo "Creating Kafka topics..."
+
+              kafka-topics \
+                --bootstrap-server banking-kafka:9092 \
+                --create --if-not-exists \
+                --topic banking.audit.exchange \
+                --partitions 3 \
+                --replication-factor 1
+
+              kafka-topics \
+                --bootstrap-server banking-kafka:9092 \
+                --create --if-not-exists \
+                --topic banking.transfers.completed \
+                --partitions 3 \
+                --replication-factor 1
+
+              kafka-topics \
+                --bootstrap-server banking-kafka:9092 \
+                --create --if-not-exists \
+                --topic banking.transfers.failed \
+                --partitions 3 \
+                --replication-factor 1
+
+              echo "Topics successfully created:"
+              kafka-topics \
+                --bootstrap-server banking-kafka:9092 --list
+  backoffLimit: 5

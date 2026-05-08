@@ -1,0 +1,98 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: localstack-init
+  namespace: banking-system
+data:
+  init-s3.sh: |
+    #!/bin/bash
+    echo "Creating S3 bucket banking-audit-reports..."
+    awslocal s3 mb s3://banking-audit-reports
+    awslocal s3api put-bucket-acl \
+      --bucket banking-audit-reports \
+      --acl public-read
+    echo "S3 bucket created successfully"
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: banking-localstack
+  namespace: banking-system
+  labels:
+    app: banking-localstack
+    tier: infrastructure
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: banking-localstack
+  template:
+    metadata:
+      labels:
+        app: banking-localstack
+        tier: infrastructure
+    spec:
+      containers:
+        - name: localstack
+          image: localstack/localstack:3.0.2
+          ports:
+            - containerPort: 4566
+          env:
+            - name: SERVICES
+              value: "s3"
+            - name: DEFAULT_REGION
+              value: "us-east-1"
+            - name: AWS_ACCESS_KEY_ID
+              value: "test"
+            - name: AWS_SECRET_ACCESS_KEY
+              value: "test"
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "250m"
+          volumeMounts:
+            - name: localstack-init
+              mountPath: /etc/localstack/init/ready.d
+         # livenessProbe:
+          #  httpGet:
+          #    path: /_localstack/health
+#              port: 4566
+#            initialDelaySeconds: 20
+#            periodSeconds: 10
+#            timeoutSeconds: 5
+#            failureThreshold: 3
+#          readinessProbe:
+#            httpGet:
+#              path: /_localstack/health
+#              port: 4566
+#            initialDelaySeconds: 10
+#            periodSeconds: 5
+#            timeoutSeconds: 5
+#            failureThreshold: 3
+      volumes:
+        - name: localstack-init
+          configMap:
+            name: localstack-init
+            defaultMode: 0755
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: banking-localstack
+  namespace: banking-system
+  labels:
+    app: banking-localstack
+    tier: infrastructure
+spec:
+  type: ClusterIP
+  selector:
+    app: banking-localstack
+  ports:
+    - name: localstack
+      port: 4566
+      targetPort: 4566

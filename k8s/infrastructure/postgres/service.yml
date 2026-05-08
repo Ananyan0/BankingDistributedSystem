@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: banking-postgres
+  namespace: banking-system
+  labels:
+    app: banking-postgres
+    tier: infrastructure
+spec:
+  type: ClusterIP
+  selector:
+    app: banking-postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432

@@ -1,0 +1,124 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: v1-create-accounts-table
+      author: banking-dev
+      changes:
+        - createTable:
+            tableName: accounts
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: account_number
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                  remarks: "No FK — cross-service isolation; userId sourced from JWT only"
+              - column:
+                  name: account_type
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: currency
+                  type: VARCHAR(3)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: balance
+                  type: NUMERIC(19,4)
+                  defaultValueNumeric: 0.0000
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: VARCHAR(20)
+                  defaultValue: ACTIVE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: version
+                  type: BIGINT
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+                  remarks: "Optimistic locking — managed exclusively by Hibernate @Version"
+              - column:
+                  name: created_at
+                  type: TIMESTAMPTZ
+                  defaultValueComputed: NOW()
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMPTZ
+                  defaultValueComputed: NOW()
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: v1-accounts-unique-account-number
+      author: banking-dev
+      changes:
+        - addUniqueConstraint:
+            tableName: accounts
+            columnNames: account_number
+            constraintName: uq_accounts_account_number
+
+  - changeSet:
+      id: v1-accounts-idx-account-number
+      author: banking-dev
+      changes:
+        - createIndex:
+            indexName: idx_accounts_account_number
+            tableName: accounts
+            unique: true
+            columns:
+              - column:
+                  name: account_number
+
+  - changeSet:
+      id: v1-accounts-idx-user-id
+      author: banking-dev
+      changes:
+        - createIndex:
+            indexName: idx_accounts_user_id
+            tableName: accounts
+            columns:
+              - column:
+                  name: user_id
+
+  - changeSet:
+      id: v1-accounts-idx-user-id-type
+      author: banking-dev
+      changes:
+        - createIndex:
+            indexName: idx_accounts_user_id_type
+            tableName: accounts
+            columns:
+              - column:
+                  name: user_id
+              - column:
+                  name: account_type
+
+  - changeSet:
+      id: v1-accounts-idx-status
+      author: banking-dev
+      changes:
+        - createIndex:
+            indexName: idx_accounts_status
+            tableName: accounts
+            columns:
+              - column:
+                  name: status

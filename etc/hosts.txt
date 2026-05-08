@@ -1,0 +1,4 @@
+# Add this line to your /etc/hosts file to use the banking API locally
+# Linux/Mac: sudo nano /etc/hosts
+#
+127.0.0.1   api.banking.internal

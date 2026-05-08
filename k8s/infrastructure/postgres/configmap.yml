@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init-config
+  namespace: banking-system
+data:
+  init.sql: |
+    -- Creates all 5 databases for the banking system
+    -- Runs automatically on first PostgreSQL startup
+    CREATE DATABASE banking_users_db;
+    CREATE DATABASE banking_accounts_db;
+    CREATE DATABASE banking_transactions_db;
+    CREATE DATABASE banking_exchanges_db;
+    CREATE DATABASE banking_audit_db;
+
+    -- Grant all privileges to the postgres user
+    GRANT ALL PRIVILEGES ON DATABASE banking_users_db        TO postgres;
+    GRANT ALL PRIVILEGES ON DATABASE banking_accounts_db     TO postgres;
+    GRANT ALL PRIVILEGES ON DATABASE banking_transactions_db TO postgres;
+    GRANT ALL PRIVILEGES ON DATABASE banking_exchanges_db    TO postgres;
+    GRANT ALL PRIVILEGES ON DATABASE banking_audit_db        TO postgres;

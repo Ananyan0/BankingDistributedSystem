@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: account-service
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+server:
+  port: 8082
+  forward-headers-strategy: framework
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+
+internal:
+  api:
+    secret: ${INTERNAL_API_SECRET}
+
+account:
+  max-per-type: ${ACCOUNT_MAX_PER_TYPE:3}
+
+springdoc:
+  api-docs:
+    path: ${SPRINGDOC_API_DOCS_PATH:/v3/api-docs}

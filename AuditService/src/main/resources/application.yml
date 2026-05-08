@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: audit-service
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
+  kafka:
+    consumer:
+      group-id: audit-service-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      isolation-level: read_committed
+      max-poll-records: 10
+
+server:
+  port: 8085
+  forward-headers-strategy: framework
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+
+kafka:
+  topics:
+    audit-exchange: banking.audit.exchange
+    transactions-completed: banking.transfers.completed
+    transactions-failed: banking.transfers.failed
+
+aws:
+  s3:
+    bucket-name: ${AWS_S3_BUCKET_NAME:banking-audit-reports}
+    region: ${AWS_REGION:us-east-1}
+    endpoint: ${AWS_S3_ENDPOINT:#{null}}
+
+springdoc:
+  api-docs:
+    path: ${SPRINGDOC_API_DOCS_PATH:/v3/api-docs}

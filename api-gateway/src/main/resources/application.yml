@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: api-gateway
+  main:
+    web-application-type: reactive
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration-ms: ${JWT_EXPIRATION_MS:900000}
+
+services:
+  user-service:
+    url: ${USER_SERVICE_URL:http://user-service:8081}
+  account-service:
+    url: ${ACCOUNT_SERVICE_URL:http://account-service:8082}
+  transaction-service:
+    url: ${TRANSACTION_SERVICE_URL:http://transaction-service:8083}
+  exchange-service:
+    url: ${EXCHANGE_SERVICE_URL:http://exchange-service:8084}
+  audit-service:
+    url: ${AUDIT_SERVICE_URL:http://audit-service:8085}
+
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: 10000
+        response-timeout: 10s   

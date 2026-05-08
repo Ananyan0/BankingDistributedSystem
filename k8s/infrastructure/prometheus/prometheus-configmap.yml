@@ -1,0 +1,55 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: banking-system
+  labels:
+    app: prometheus
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+      evaluation_interval: 15s
+
+    scrape_configs:
+      - job_name: 'user-service'
+        metrics_path: '/actuator/prometheus'
+        static_configs:
+          - targets: ['user-service:8081']
+            labels:
+              service: 'user-service'
+
+      - job_name: 'account-service'
+        metrics_path: '/actuator/prometheus'
+        static_configs:
+          - targets: ['account-service:8082']
+            labels:
+              service: 'account-service'
+
+      - job_name: 'transaction-service'
+        metrics_path: '/actuator/prometheus'
+        static_configs:
+          - targets: ['transaction-service:8083']
+            labels:
+              service: 'transaction-service'
+
+      - job_name: 'exchange-service'
+        metrics_path: '/actuator/prometheus'
+        static_configs:
+          - targets: ['exchange-service:8084']
+            labels:
+              service: 'exchange-service'
+
+      - job_name: 'audit-service'
+        metrics_path: '/actuator/prometheus'
+        static_configs:
+          - targets: ['audit-service:8085']
+            labels:
+              service: 'audit-service'
+
+      - job_name: 'api-gateway'
+        metrics_path: '/actuator/prometheus'
+        static_configs:
+          - targets: ['api-gateway:8080']
+            labels:
+              service: 'api-gateway'

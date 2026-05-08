@@ -1,0 +1,27 @@
+jwt:
+  secret: ${JWT_SECRET:dGhpcy1pcy1hLXNlY3VyZS1kZXYtc2VjcmV0LWtleS10aGF0LWlzLWxvbmctZW5vdWdoLXN0cm9uZy1rZXk=}
+
+cors:
+  allowed-origins: "*"
+
+logging:
+  level:
+    com.banking: DEBUG
+    org.springframework.cloud.gateway: DEBUG
+
+springdoc:
+  swagger-ui:
+    enabled: true
+    urls:
+      - name: User Service
+        url: /api/v1/users/v3/api-docs
+      - name: Account Service
+        url: /api/v1/accounts/v3/api-docs
+      - name: Transaction Service
+        url: /api/v1/transactions/v3/api-docs
+      - name: Exchange Service
+        url: /api/v1/exchanges/v3/api-docs
+      - name: Audit Service
+        url: /api/v1/audit/v3/api-docs
+  api-docs:
+    enabled: true

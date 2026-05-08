@@ -1,0 +1,17 @@
+spring:
+  main:
+    web-application-type: reactive
+
+jwt:
+  secret: dGVzdFNlY3JldEtleUZvckp3dFRva2VuR2VuZXJhdGlvbg==
+  expiration-ms: 900000
+
+services:
+  user-service.url:        http://localhost:8081
+  account-service.url:     http://localhost:8082
+  transaction-service.url: http://localhost:8083
+  exchange-service.url:    http://localhost:8084
+  audit-service.url:       http://localhost:8085
+
+cors:
+  allowed-origins: "*"

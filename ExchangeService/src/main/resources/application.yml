@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: exchange-service
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
+
+server:
+  port: 8084
+  forward-headers-strategy: framework
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+
+fx:
+  api:
+    base-url: ${FX_API_BASE_URL:https://api.frankfurter.dev}
+    connect-timeout-ms: ${FX_API_CONNECT_TIMEOUT_MS:3000}
+    read-timeout-ms: ${FX_API_READ_TIMEOUT_MS:5000}
+  rate:
+    cache-ttl-ms: ${FX_RATE_CACHE_TTL_MS:60000}
+
+kafka:
+  topic:
+    audit-exchange: banking.audit.exchange
+
+outbox:
+  poller:
+    fixed-delay-ms: ${OUTBOX_POLL_INTERVAL_MS:5000}
+
+springdoc:
+  api-docs:
+    path: ${SPRINGDOC_API_DOCS_PATH:/v3/api-docs}

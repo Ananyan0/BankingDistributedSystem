@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: transaction-service
+
+  cloud:
+    openfeign:
+      okhttp:
+        enabled: true
+      httpclient:
+        enabled: false
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
+
+server:
+  port: 8083
+  forward-headers-strategy: framework
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+
+account:
+  service:
+    url: ${ACCOUNT_SERVICE_URL:http://localhost:8082}
+
+internal:
+  api:
+    secret: ${INTERNAL_API_SECRET:dev-internal-api-secret-local}
+
+outbox:
+  poller:
+    fixed-delay-ms: ${OUTBOX_POLL_INTERVAL_MS:5000}
+
+kafka:
+  topic:
+    transfer-completed: banking.transfers.completed
+    transfer-failed: banking.transfers.failed
+
+springdoc:
+  api-docs:
+    path: ${SPRINGDOC_API_DOCS_PATH:/v3/api-docs}

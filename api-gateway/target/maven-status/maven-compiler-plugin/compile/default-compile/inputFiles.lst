@@ -1,0 +1,11 @@
+/Users/karenananyan/IdeaProjects/BankingDistributedSystem/api-gateway/src/main/java/com/banking/gateway/ApiGatewayApplication.java
+/Users/karenananyan/IdeaProjects/BankingDistributedSystem/api-gateway/src/main/java/com/banking/gateway/config/CorsConfig.java
+/Users/karenananyan/IdeaProjects/BankingDistributedSystem/api-gateway/src/main/java/com/banking/gateway/config/JwtConfig.java
+/Users/karenananyan/IdeaProjects/BankingDistributedSystem/api-gateway/src/main/java/com/banking/gateway/config/OpenApiConfig.java
+/Users/karenananyan/IdeaProjects/BankingDistributedSystem/api-gateway/src/main/java/com/banking/gateway/config/RouteConfig.java
+/Users/karenananyan/IdeaProjects/BankingDistributedSystem/api-gateway/src/main/java/com/banking/gateway/config/SecurityConfig.java
+/Users/karenananyan/IdeaProjects/BankingDistributedSystem/api-gateway/src/main/java/com/banking/gateway/config/ServicesConfig.java
+/Users/karenananyan/IdeaProjects/BankingDistributedSystem/api-gateway/src/main/java/com/banking/gateway/filter/GatewayExceptionHandler.java
+/Users/karenananyan/IdeaProjects/BankingDistributedSystem/api-gateway/src/main/java/com/banking/gateway/filter/JwtAuthenticationFilter.java
+/Users/karenananyan/IdeaProjects/BankingDistributedSystem/api-gateway/src/main/java/com/banking/gateway/security/JwtService.java
+/Users/karenananyan/IdeaProjects/BankingDistributedSystem/api-gateway/src/main/java/com/banking/gateway/security/JwtServiceImpl.java
